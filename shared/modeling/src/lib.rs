@@ -95,7 +95,8 @@ pub fn set_suggested_env_vars() {
 pub const MKL_REPRODUCIBLE_MODE: &str = "AVX2,STRICT";
 
 pub fn keep_mkl_reproducible() {
-    if std::env::var_os("MKL_CBWR").is_none() {
-        std::env::set_var("MKL_CBWR", MKL_REPRODUCIBLE_MODE);
+    let mode = std::ffi::OsStr::new(MKL_REPRODUCIBLE_MODE);
+    if std::env::var_os("MKL_CBWR").as_deref() != Some(mode) {
+        std::env::set_var("MKL_CBWR", mode);
     }
 }
