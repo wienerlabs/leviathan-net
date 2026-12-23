@@ -89,4 +89,13 @@ pub fn set_torch_rng_seed() {
 pub fn set_suggested_env_vars() {
     std::env::set_var("NCCL_P2P_DIRECT_DISABLE", "1");
     std::env::set_var("NCCL_LAUNCH_MODE", "GROUP");
+    keep_mkl_reproducible();
+}
+
+pub const MKL_REPRODUCIBLE_MODE: &str = "AVX2,STRICT";
+
+pub fn keep_mkl_reproducible() {
+    if std::env::var_os("MKL_CBWR").is_none() {
+        std::env::set_var("MKL_CBWR", MKL_REPRODUCIBLE_MODE);
+    }
 }

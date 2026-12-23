@@ -105,6 +105,7 @@ impl<M: LanguageModelForward, C: LanguageModelConfig> CausalLanguageModel<M, C> 
         tensor_parallelism_world: Option<(CommunicatorId, usize, usize)>,
         override_max_position_embeddings: Option<usize>,
     ) -> Result<Self, ModelLoadError> {
+        crate::keep_mkl_reproducible();
         let mut config = source.get_config()?;
 
         if config.tie_word_embeddings() {
