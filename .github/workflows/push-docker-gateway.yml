@@ -6,6 +6,7 @@ on:
 
 jobs:
   push-docker-image:
+    if: github.repository == 'PsycheFoundation/nousnet'
     runs-on: ubuntu-latest
     steps:
       - name: Free Disk Space (Ubuntu)

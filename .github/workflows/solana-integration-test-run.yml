@@ -7,6 +7,7 @@ on:
 jobs:
   # First, build the validator image and cache it
   build-validator:
+    if: github.repository == 'PsycheFoundation/nousnet'
     permissions:
       contents: read
       actions: write
@@ -14,6 +15,7 @@ jobs:
 
   # Then run all tests in parallel, using the cached validator image
   test:
+    if: github.repository == 'PsycheFoundation/nousnet'
     needs: build-validator
     strategy:
       fail-fast: false
