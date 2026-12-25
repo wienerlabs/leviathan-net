@@ -349,6 +349,7 @@ impl Replayer {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    psyche_modeling::keep_mkl_reproducible();
     let args = Args::parse();
     let band = payload_band(args.band, args.churn_band, args.flip_band)?;
     let replay_kind = parse_dtype(&args.replay_dtype)?;

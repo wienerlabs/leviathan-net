@@ -106,6 +106,7 @@ fn hex32(bytes: &[u8; 32]) -> String {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    psyche_modeling::keep_mkl_reproducible();
     let args = Args::parse();
     let band = payload_band(args.band, args.churn_band, args.flip_band)?;
     let device = if args.cuda {

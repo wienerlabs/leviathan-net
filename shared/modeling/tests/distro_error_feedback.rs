@@ -76,6 +76,16 @@ fn a_buffer_handed_over_carries_the_next_round_on_exactly() {
 }
 
 #[test]
+fn a_loaded_model_computes_with_mkl_in_its_reproducible_mode() {
+    load(&genesis_recipe());
+    assert_eq!(
+        std::env::var("MKL_CBWR").as_deref(),
+        Ok(psyche_modeling::MKL_REPRODUCIBLE_MODE),
+        "a model was loaded with MKL free to pick a code path that does not repeat"
+    );
+}
+
+#[test]
 fn a_buffer_that_does_not_fit_changes_nothing() {
     let recipe = genesis_recipe();
     let mut node = optimizer(&recipe);

@@ -147,6 +147,7 @@ async fn async_main() -> Result<()> {
 }
 
 fn main() -> Result<()> {
+    psyche_modeling::keep_mkl_reproducible();
     #[cfg(feature = "python")]
     psyche_python_extension_impl::init_embedded_python()?;
 

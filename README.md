@@ -25,7 +25,7 @@ Every live decentralized-training network picked one column. Nobody picked both.
 | | Verification guarantees | Live economics (bonds, slashing) |
 |---|---|---|
 | Bittensor training subnets | scoring gates, admitted gaps | emissions only, no bonds |
-| Nous Psyche | witness liveness, verifier is a `todo!()` | no stake, dead slash code, whitelist |
+| Nous Psyche | witness liveness, verifier role left open upstream | no stake, slashing designed but not yet wired, permissioned join |
 | Gensyn Verde | strong, FP32 single-GPU determinism | pre-mainnet |
 | OVIG | tolerance-band replay audits | a paper, not a network |
 | **Leviathan** | **OVIG-style replay audits** | **bonds sized (1-p)/p, live slashing** |
@@ -112,13 +112,13 @@ classDiagram
 
 ## What lives here
 
-This fork carries the layer upstream left as dead code, wired to the reward engine and covered by the in-process `memnet` test harness (no validator required).
+This fork builds out the layer upstream designed and left open, wires it to the reward engine, and covers it with the in-process `memnet` test harness (no validator required).
 
 | Component | State |
 |---|---|
 | Bonded participation (`solana-treasurer`) | `participant_bond_deposit`, `request_withdraw`, `finalize_withdraw` with a challenge window; settlement forfeits slashed collateral into the run vault, and a withdrawal is held while the participant trains in an epoch not yet charged or while its own conviction is inside its challenge window or appeal; ejections only land where the epoch's charge is certain, and a conviction that can no longer land is charged at the bond on withdrawal, so a bond cannot leave before what it owes reaches it (#36) |
 | Audit lottery (`shared/coordinator`, `solana-coordinator`) | `audit_selection` derives verifier-to-target assignments from the round seed, deterministic and replayable; audit pressure scales with `verification_percent`. The seed is committed to a slot before anyone can know its hash and revealed from the `SlotHashes` sysvar when the round starts, with no witness, health check or pause taken in between, so no client or ticker can pick the committee, nor the treasurer's run in a bonded run; the committed slot's leader still can, until a VRF replaces it (#62) |
-| Dispute and slash (`solana-coordinator`) | `slash_client` convicts a client, ejection carries into `exited_clients` where the slashing rate applies; the `slashed` counter upstream never read now has a live producer |
+| Dispute and slash (`solana-coordinator`) | `slash_client` convicts a client, ejection carries into `exited_clients` where the slashing rate applies; the `slashed` counter, which no upstream program read, now has a live producer |
 | Committee vote (`solana-treasurer`) | bonded verifiers submit verdicts, counted per payload the target signed; a two-thirds quorum on one payload fires the slash and the forfeited bond's bounty (`slash_bounty_bps`) is credited to the bonds of the voters who formed it; no single seat can veto it, and the target never votes on itself |
 | Appeals court (`solana-treasurer`) | per run, a quorum opens a challenge window instead of slashing at once; a separately drawn tie-breaker bench re-audits, and an overturn makes the convicting verifiers forfeit their bonds: a crank charges each one's bond directly, wherever it is, and the bench's share is credited to each tie-breaker's bond. A vote holds its verifier's bond from the moment it is cast until the verdict can no longer cost it, so no verifier can leave before an overturn reaches it (#39, [docs/DISPUTE_DESIGN.md](docs/DISPUTE_DESIGN.md)) |
 | Bond-gated join (`solana-treasurer`) | a run that is its own join authority admits a node only through `participant_join_run`, which checks the committed bond (posted, less convictions not yet settled, slashes that have not reached the ledger yet, and withdrawals already requested) on every epoch's join and leaves the join authorization inactive at rest; a withdrawn or forfeited bond does not keep its seat (#34) |
@@ -128,7 +128,7 @@ This fork carries the layer upstream left as dead code, wired to the reward engi
 | Error-feedback measurement (`tools/rust-tools/leviathan-verifier`) | `measure-error-feedback` trains a run as its nodes do and measures three things: the loss a reset of DisTrO's error feedback costs, how far a verifier's replay drifts, whether from public data or from a revealed state, and the size of a reveal. `check-error-feedback-fidelity` checks it byte for byte against real clients. Its numbers decided #48 ([docs/ERROR_FEEDBACK.md](docs/ERROR_FEEDBACK.md)) |
 | Indexer (`tools/rust-tools/leviathan-indexer`) | reads a run off chain from its run id: prints its telemetry and economic security verdict as JSON, or serves them to Prometheus, where the kill-switch alerts in `telemetry/` watch them (#57) |
 
-Upstream's verifier dispatch was `Committee::Verifier => todo!()`, its `verification_percent` was pinned to zero by an assert, `ClientState::Ejected` was never set by any path, and the `slashed` counter no program read. All four are now live.
+Upstream left four hooks in place for this layer: the verifier dispatch (`Committee::Verifier => todo!()`), `verification_percent` (held at zero by an assert), the `ClientState::Ejected` state, which no path set, and the `slashed` counter, which no program read. All four are live here.
 
 ## Devnet deployment
 
